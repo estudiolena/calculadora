@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudio Lena & Asociados – Calculá tu indemnización</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#020308; --navy:#0b0f28; --navy2:#0f1535; --navy3:#141a3d;
+  --gold:#c9a84c; --gold2:#ddb95e; --gold3:#f0d080;
+  --white:#f2efe8; --white2:#cfcbbf; --muted:#8b8fa6;
+  --border:rgba(201,168,76,0.18); --border2:rgba(201,168,76,0.32);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden;position:relative}
+
+/* ESTATUA DE FONDO (fija, visible detrás de todo) */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  filter:brightness(0.16) saturate(0.4) contrast(1.1);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(2,3,8,0.72) 0%,rgba(2,3,8,0.85) 55%,rgba(2,3,8,0.95) 100%),
+    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,0.07) 0%,transparent 60%);
+}
+.page{position:relative;z-index:1}
+
+/* HEADER */
+.header{padding:0 5vw;border-bottom:1px solid var(--border);background:rgba(2,3,8,0.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.header-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:74px}
+.logo-area{display:flex;align-items:center;gap:13px}
+.logo-circle{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-circle img{height:42px;width:auto;object-fit:contain;filter:brightness(0) saturate(100%) invert(75%) sepia(60%) saturate(500%) hue-rotate(5deg) brightness(110%)}
+.logo-text{line-height:1.15}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--white);letter-spacing:0.5px}
+.logo-sub{font-size:10px;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;font-weight:500}
+.btn-quienes{background:transparent;border:1.5px solid var(--gold);border-radius:6px;padding:9px 18px;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;color:var(--gold);cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-quienes:hover{background:var(--gold);color:var(--bg)}
+
+/* HERO */
+.hero{padding:90px 24px 70px;text-align:center;position:relative}
+.hero-line{width:46px;height:2px;background:var(--gold);margin:0 auto 26px}
+.eyebrow{font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;font-weight:600}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,8vw,80px);font-weight:700;color:var(--white);line-height:0.98;margin-bottom:14px;text-shadow:0 2px 30px rgba(0,0,0,0.5)}
+.hero-title span{color:var(--gold);font-style:italic}
+.hero-sub{font-size:16px;color:var(--white2);max-width:520px;margin:18px auto 34px;line-height:1.7;font-weight:300}
+.scroll-hint{font-size:11px;color:rgba(242,239,232,0.4);letter-spacing:2.5px;text-transform:uppercase}
+
+/* MAIN / FORM */
+.form-section{max-width:700px;margin:0 auto;padding:50px 22px 70px}
+.section-label{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:700;color:var(--white);margin-bottom:34px;line-height:1.05}
+
+.card{background:rgba(15,21,53,0.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:30px 28px 26px;margin-bottom:20px;border:1px solid var(--border);box-shadow:0 8px 40px rgba(0,0,0,0.35)}
+.card-title{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--white2);margin-bottom:20px;display:flex;align-items:center;gap:11px}
+.card-num{background:var(--gold);color:var(--bg);width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Cormorant Garamond',serif}
+
+.field{margin-bottom:17px}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--gold2);margin-bottom:7px;letter-spacing:0.6px;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;padding:13px 15px;border:1.5px solid var(--border);border-radius:10px;font-family:'Jost',sans-serif;font-size:15px;color:var(--white);background:rgba(255,255,255,0.04);outline:none;transition:border-color 0.2s,background 0.2s}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:rgba(255,255,255,0.07)}
+.field select option{background:var(--navy);color:var(--white)}
+.field textarea{resize:vertical;min-height:95px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tipo-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tipo-btn{padding:16px 10px;border:1.5px solid var(--border);border-radius:12px;background:rgba(255,255,255,0.03);cursor:pointer;text-align:center;transition:all 0.2s;font-family:'Jost',sans-serif}
+.tipo-btn:hover{border-color:var(--gold);background:rgba(201,168,76,0.08)}
+.tipo-btn.active{border-color:var(--gold);background:rgba(201,168,76,0.14);box-shadow:0 0 0 1px var(--gold)}
+.tipo-btn .ico{font-size:24px;display:block;margin-bottom:7px}
+.tipo-btn .lbl{font-size:14px;font-weight:600;color:var(--white);display:block}
+.tipo-btn .sub{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+
+.btn-confirmar-datos{background:var(--gold);color:var(--bg);border:none;border-radius:9px;padding:17px 32px;font-family:'Jost',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;width:100%;margin-top:8px;letter-spacing:0.3px}
+.btn-confirmar-datos:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-confirmar-datos:disabled{cursor:not-allowed;opacity:0.85;transform:none}
+
+/* CALCULADORA */
+.calc-wrapper{position:relative;margin-bottom:20px}
+.calc-card{background:linear-gradient(160deg,var(--navy2) 0%,var(--navy) 100%);border-radius:16px;padding:34px 30px;border:1px solid var(--border2);transition:filter 0.3s;box-shadow:0 10px 50px rgba(0,0,0,0.4)}
+.calc-card.bloqueada{filter:blur(4px);pointer-events:none;user-select:none}
+.calc-card .section-label{color:var(--gold)}
+.calc-card .section-title{color:var(--white);font-size:32px;margin-bottom:26px}
+.lock-overlay{display:none;position:absolute;inset:0;background:rgba(5,7,18,0.86);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:16px;z-index:10;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:26px}
+.lock-overlay.show{display:flex}
+.lock-ico{font-size:46px;margin-bottom:14px}
+.lock-overlay p{font-size:15px;color:var(--white2);line-height:1.65;font-weight:300}
+
+.slider-wrap{margin-bottom:22px}
+.slider-wrap .slabel{font-size:12px;color:var(--white2);display:block;margin-bottom:10px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase}
+.slider-row{display:flex;align-items:center;gap:14px}
+.slider-row input[type=range]{flex:1;height:4px;cursor:pointer;accent-color:var(--gold)}
+.slider-val{font-size:19px;font-weight:600;color:var(--gold);min-width:96px;text-align:right;font-family:'Cormorant Garamond',serif}
+.result-box{background:rgba(0,0,0,0.32);border:1.5px solid var(--gold);border-radius:13px;padding:30px;text-align:center;margin-top:26px}
+.result-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--white2);margin-bottom:10px}
+.result-amount{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:700;color:var(--gold);line-height:1}
+.result-range{font-size:13.5px;color:var(--white2);margin-top:10px}
+.result-disclaimer{font-size:11.5px;color:var(--muted);margin-top:18px;line-height:1.6;border-top:1px solid rgba(201,168,76,0.15);padding-top:15px}
+
+.legal{font-size:11.5px;color:var(--muted);text-align:center;margin-top:13px;line-height:1.6}
+.localidad-nota{font-size:11.5px;color:var(--muted);margin-top:6px}
+
+/* CONFIRMACION */
+.confirm{display:none;background:rgba(15,21,53,0.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:42px;text-align:center;border:1.5px solid var(--gold);margin-bottom:20px}
+.confirm.show{display:block}
+.confirm .big{font-size:46px;margin-bottom:16px}
+.confirm h3{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--gold);margin-bottom:10px}
+.confirm p{font-size:14.5px;color:var(--white2);line-height:1.7;font-weight:300}
+.confirm strong{color:var(--white)}
+
+.footer{padding:28px 24px;text-align:center;border-top:1px solid var(--border);background:rgba(2,3,8,0.6)}
+.footer p{font-size:12.5px;color:var(--muted);letter-spacing:0.5px;font-weight:300}
+.footer span{color:var(--gold)}
+.footer a{color:var(--gold);text-decoration:none}
+
+@media(max-width:520px){
+  .hero{padding:64px 18px 48px}
+  .form-section{padding:40px 14px 56px}
+  .header{padding:0 18px}
+  .result-amount{font-size:46px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-circle"><img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=320,fit=crop,q=95/AzG3MXjOpKfBol0d/4-removebg-preview-YZ9xgPgQgXT5jZqP.png" alt="Estudio Lena & Asociados"></div>
+      <div class="logo-text">
+        <div class="logo-name">Estudio Lena</div>
+        <div class="logo-sub">& Asociados</div>
+      </div>
+    </div>
+    <a href="https://estudiolena.com.ar" target="_blank" class="btn-quienes">¿Quiénes somos? →</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-line"></div>
+  <div class="eyebrow">Consulta gratuita · Sin cargo · Confidencial</div>
+  <h1 class="hero-title">¿TUVISTE UN<br><span>ACCIDENTE</span><br>DE TRÁNSITO?</h1>
+  <p class="hero-sub">Completá el formulario, confirmá tus datos y calculá en minutos cuánto podrías recibir de indemnización.</p>
+  <div class="scroll-hint">↓ &nbsp; Completá el formulario</div>
+</section>
+
+<section class="main">
+  <div class="form-section">
+
+    <div class="section-label">Paso a paso</div>
+    <div class="section-title">Tus datos<br>del accidente</div>
+
+    <div class="card">
+      <div class="card-title"><span class="card-num">1</span> Datos personales</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Nombre completo *</label>
+          <input type="text" id="nombre" placeholder="Ej: Juan García"/>
+        </div>
+        <div class="field">
+          <label>DNI *</label>
+          <input type="text" id="dni" placeholder="Ej: 30.456.789"/>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Teléfono / WhatsApp *</label>
+          <input type="tel" id="telefono" placeholder="Ej: 11 2345-6789"/>
+        </div>
+        <div class="field">
+          <label>Email (opcional)</label>
+          <input type="email" id="email" placeholder="tucorreo@gmail.com"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="card-num">2</span> Provincia del accidente</div>
+      <div class="field">
+        <label>¿De qué provincia sos? *</label>
+        <select id="provincia">
+          <option value="">— Seleccioná una opción —</option>
+          <option value="buenosaires">Buenos Aires</option>
+          <option value="caba">Ciudad Autónoma de Buenos Aires</option>
+          <option value="cordoba">Córdoba</option>
+          <option value="santafe">Santa Fe</option>
+          <option value="mendoza">Mendoza</option>
+          <option value="tucuman">Tucumán</option>
+          <option value="entrerios">Entre Ríos</option>
+          <option value="salta">Salta</option>
+          <option value="chaco">Chaco</option>
+          <option value="misiones">Misiones</option>
+          <option value="corrientes">Corrientes</option>
+          <option value="santiago">Santiago del Estero</option>
+          <option value="lapampa">La Pampa</option>
+          <option value="sanluis">San Luis</option>
+          <option value="sanjuan">San Juan</option>
+          <option value="jujuy">Jujuy</option>
+          <option value="rionegro">Río Negro</option>
+          <option value="neuquen">Neuquén</option>
+          <option value="chubut">Chubut</option>
+          <option value="formosa">Formosa</option>
+          <option value="catamarca">Catamarca</option>
+          <option value="larioja">La Rioja</option>
+          <option value="santacruz">Santa Cruz</option>
+          <option value="tierradelfuego">Tierra del Fuego</option>
+        </select>
+        <div class="localidad-nota">* El valor del punto de incapacidad varía según la jurisdicción</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="card-num">3</span> ¿Cómo fue el accidente?</div>
+      <div class="tipo-grid">
+        <button class="tipo-btn" onclick="selectTipo(this,'mechocaron')">
+          <span class="ico">🚗💥</span><span class="lbl">Me chocaron</span><span class="sub">Fui víctima</span>
+        </button>
+        <button class="tipo-btn" onclick="selectTipo(this,'yochoque')">
+          <span class="ico">🚘</span><span class="lbl">Yo choqué</span><span class="sub">Fui el conductor</span>
+        </button>
+        <button class="tipo-btn" onclick="selectTipo(this,'mutuo')">
+          <span class="ico">⚠️</span><span class="lbl">Choque de a dos</span><span class="sub">Culpa compartida</span>
+        </button>
+        <button class="tipo-btn" onclick="selectTipo(this,'otros')">
+          <span class="ico">📋</span><span class="lbl">Otros</span><span class="sub">Atropello, objeto…</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="card-num">4</span> Describí brevemente qué pasó</div>
+      <div class="field">
+        <label>Descripción del accidente</label>
+        <textarea id="descripcion" placeholder="Ej: Iba por Av. San Martín y un auto cruzó en rojo y me impactó de costado..."></textarea>
+      </div>
+      <button class="btn-confirmar-datos" id="btnConfirmarDatos" onclick="confirmarDatos()">
+        ✅ Confirmar mis datos y ver la calculadora
+      </button>
+      <p class="legal" style="margin-top:12px">Tus datos son confidenciales y solo serán utilizados para contactarte. No compartimos información con terceros.</p>
+    </div>
+
+    <!-- CALCULADORA BLOQUEADA -->
+    <div class="calc-wrapper">
+      <div class="lock-overlay show" id="lockOverlay">
+        <div class="lock-ico">🔒</div>
+        <p>Confirmá tus datos arriba<br>para desbloquear la calculadora</p>
+      </div>
+      <div class="calc-card bloqueada" id="calcCard">
+        <div class="section-label">🧮 Calculadora orientativa</div>
+        <div class="section-title">Estimá tu indemnización</div>
+        <div class="slider-wrap">
+          <span class="slabel">Edad al momento del accidente</span>
+          <div class="slider-row">
+            <input type="range" min="18" max="75" value="35" step="1" id="edad" oninput="document.getElementById('edadVal').textContent=this.value+' años';calcular()">
+            <div class="slider-val" id="edadVal">35 años</div>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="slabel">% de incapacidad estimada</span>
+          <div class="slider-row">
+            <input type="range" min="1" max="80" value="15" step="1" id="incap" oninput="document.getElementById('incapVal').textContent=this.value+'%';calcular()">
+            <div class="slider-val" id="incapVal">15%</div>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <span class="slabel">Ingreso mensual aproximado</span>
+          <div class="slider-row">
+            <input type="range" min="350000" max="10000000" step="50000" value="1500000" id="ingreso" oninput="document.getElementById('ingresoVal').textContent='$'+Number(this.value).toLocaleString('es-AR');calcular()">
+            <div class="slider-val" id="ingresoVal">$1.500.000</div>
+          </div>
+        </div>
+        <div class="result-box">
+          <div class="result-label">Indemnización estimada</div>
+          <div class="result-amount" id="resultMin">—</div>
+          <div class="result-range" id="resultRange">Completá los datos arriba para ver la estimación</div>
+          <div class="result-disclaimer">⚠️ Esta calculadora es orientativa. El monto real depende de pericias médicas, pruebas y decisión judicial.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENSAJE FINAL -->
+    <div class="confirm" id="confirmacion">
+      <div class="big">✅</div>
+      <h3>¡Recibimos tu consulta!</h3>
+      <p>Un abogado de <strong>Estudio Lena & Asociados</strong> te va a contactar en las próximas horas.<br><br>Mientras tanto, <strong>no firmes ningún documento</strong> ni aceptes acuerdos sin asesoramiento previo.</p>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <p><span>Estudio Lena & Asociados</span> · Especialistas en accidentes de tránsito · <a href="https://estudiolena.com.ar" target="_blank">estudiolena.com.ar</a></p>
+</footer>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://iboydjjeaeeayxjvaykr.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlib3lkamplYWVlYXl4anZheWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NDY3NjAsImV4cCI6MjA5NDAyMjc2MH0.e8Yy8E4oXvJWgY-AXWhlOtoLBZeZY8w1liLHM4JPY84';
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let tipoSeleccionado = '';
+
+function selectTipo(btn, tipo) {
+  tipoSeleccionado = tipo;
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+const multProv = {
+  caba:1.4, buenosaires:1.2, cordoba:1.1, santafe:1.1,
+  mendoza:1.05, tucuman:1.0, entrerios:1.0, salta:0.95,
+  chaco:0.9, misiones:0.9, corrientes:0.9, santiago:0.85,
+  lapampa:0.95, sanluis:0.9, sanjuan:0.9, jujuy:0.9,
+  rionegro:1.0, neuquen:1.1, chubut:1.0, formosa:0.85,
+  catamarca:0.85, larioja:0.85, santacruz:1.05, tierradelfuego:1.1
+};
+
+function calcular() {
+  const edad = parseInt(document.getElementById('edad').value);
+  const incap = parseInt(document.getElementById('incap').value);
+  const ingreso = parseInt(document.getElementById('ingreso').value);
+  const prov = document.getElementById('provincia').value;
+  const rMin = document.getElementById('resultMin');
+  const rRange = document.getElementById('resultRange');
+  if (!prov) { rMin.textContent = '--'; rRange.textContent = 'Selecciona tu provincia para ver la estimacion'; return; }
+  const mult = multProv[prov] || 1.0;
+  const vidaUtil = 65 - edad;
+  if (vidaUtil <= 0) { rMin.textContent = '--'; return; }
+  const base = ingreso * 12 * vidaUtil * (incap / 100) * mult;
+  const min = Math.round(base * 0.6);
+  const max = Math.round(base * 1.2);
+  rMin.textContent = '$' + min.toLocaleString('es-AR');
+  rRange.textContent = 'Rango estimado: $' + min.toLocaleString('es-AR') + ' - $' + max.toLocaleString('es-AR');
+}
+
+function desbloquearCalculadora() {
+  const overlay = document.getElementById('lockOverlay');
+  const calc = document.getElementById('calcCard');
+
+  overlay.style.display = 'none';
+  calc.classList.remove('bloqueada');
+  calc.style.filter = 'none';
+  calc.style.pointerEvents = 'auto';
+
+  document.getElementById('provincia').onchange = calcular;
+  calcular();
+
+  setTimeout(function() {
+    calc.scrollIntoView({ behavior: 'smooth' });
+  }, 200);
+
+  document.getElementById('confirmacion').classList.add('show');
+}
+
+async function confirmarDatos() {
+  const nombre = document.getElementById('nombre').value.trim();
+  const dni = document.getElementById('dni').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  const provincia = document.getElementById('provincia').value;
+
+  if (!nombre || !dni || !telefono || !provincia || !tipoSeleccionado) {
+    alert('Por favor completa: nombre, DNI, telefono, provincia y tipo de accidente (*)');
+    return;
+  }
+
+  const btn = document.getElementById('btnConfirmarDatos');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+
+  try {
+    const payload = {
+      nombre: nombre,
+      dni: dni,
+      telefono: telefono,
+      email: document.getElementById('email').value.trim() || null,
+      provincia: provincia,
+      tipo_accidente: tipoSeleccionado,
+      descripcion: document.getElementById('descripcion').value.trim() || null,
+      edad: parseInt(document.getElementById('edad').value),
+      incapacidad: parseInt(document.getElementById('incap').value),
+      ingreso: parseInt(document.getElementById('ingreso').value)
+    };
+
+    console.log('Enviando a Supabase:', payload);
+
+    const response = await db.from('consultas_lena').insert([payload]);
+
+    console.log('Respuesta de Supabase:', response);
+
+    if (response.error) {
+      console.error('Error de Supabase:', response.error);
+      alert('Nota: No se pudieron guardar tus datos (' + response.error.message + '). Igual podes usar la calculadora.');
+    } else {
+      console.log('Datos guardados correctamente');
+    }
+
+  } catch (e) {
+    console.error('Excepcion:', e);
+    alert('Nota: Hubo un problema de conexion. Igual podes usar la calculadora.');
+  }
+
+  btn.textContent = 'Datos confirmados!';
+  btn.style.background = '#2e7d32';
+  btn.style.color = '#fff';
+
+  desbloquearCalculadora();
+}
+</script>
+
+<!-- BOTÓN WHATSAPP FLOTANTE -->
+<a href="https://wa.link/5bke4t" target="_blank" style="position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;background:#25D366;color:#fff;text-decoration:none;padding:12px 18px 12px 14px;border-radius:50px;box-shadow:0 4px 16px rgba(0,0,0,0.25);font-family:'Jost',sans-serif;font-size:14px;font-weight:600;z-index:9999;transition:transform 0.2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+  <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 32 32" fill="white">
+    <path d="M16 0C7.163 0 0 7.163 0 16c0 2.833.738 5.49 2.031 7.8L0 32l8.418-2.004A15.93 15.93 0 0 0 16 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm0 29.333a13.27 13.27 0 0 1-6.765-1.847l-.485-.288-5.002 1.191 1.224-4.867-.317-.5A13.26 13.26 0 0 1 2.667 16C2.667 8.636 8.636 2.667 16 2.667S29.333 8.636 29.333 16 23.364 29.333 16 29.333zm7.27-9.862c-.398-.199-2.354-1.162-2.72-1.294-.366-.133-.632-.199-.898.199-.266.398-1.03 1.294-1.263 1.56-.232.266-.465.299-.863.1-.398-.2-1.681-.619-3.202-1.977-1.183-1.056-1.982-2.36-2.214-2.758-.232-.398-.025-.613.174-.811.179-.178.398-.465.597-.698.199-.232.266-.398.398-.664.133-.266.067-.498-.033-.697-.1-.199-.898-2.165-1.23-2.963-.324-.778-.654-.672-.898-.684l-.765-.013c-.266 0-.697.1-1.063.498-.366.398-1.395 1.363-1.395 3.329 0 1.966 1.428 3.866 1.627 4.132.199.266 2.81 4.291 6.808 5.849.952.366 1.695.585 2.274.749.955.271 1.824.233 2.512.141.766-.102 2.354-.962 2.687-1.891.333-.929.333-1.726.233-1.891-.1-.166-.366-.266-.764-.465z"/>
+  </svg>
+  ¿Necesitás un abogado?
+</a>
+
+</body>
+</html>
