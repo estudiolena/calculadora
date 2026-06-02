@@ -17,19 +17,22 @@
   --border:rgba(201,168,76,0.18); --border2:rgba(201,168,76,0.32);
 }
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden;position:relative}
+body{font-family:'Jost',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;overflow-x:hidden;position:relative}
 
-/* ESTATUA DE FONDO (fija, visible detrás de todo) */
+/* ESTATUA DE FONDO integrada al azul (no como foto) */
 body::before{
   content:'';position:fixed;inset:0;z-index:0;
-  background:url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
-  filter:brightness(0.16) saturate(0.4) contrast(1.1);
+  background:
+    linear-gradient(160deg,#12183d 0%,#0b0f28 100%),
+    url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  background-blend-mode:color;
+  filter:brightness(0.72) contrast(1.05);
 }
 body::after{
   content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    linear-gradient(180deg,rgba(2,3,8,0.72) 0%,rgba(2,3,8,0.85) 55%,rgba(2,3,8,0.95) 100%),
-    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,0.07) 0%,transparent 60%);
+    linear-gradient(180deg,rgba(11,15,40,0.28) 0%,rgba(8,10,24,0.55) 60%,rgba(2,3,8,0.8) 100%),
+    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,0.08) 0%,transparent 60%);
 }
 .page{position:relative;z-index:1}
 
