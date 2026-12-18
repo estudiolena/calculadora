@@ -496,6 +496,9 @@ const S = { tipo:'', cuando:'', lesion:'', step:1, enviado:false };
 
 const multProv = { caba:1.15, buenosaires:1.1, cordoba:1.05, santafe:1.05, mendoza:1.0, neuquen:1.05, tierradelfuego:1.05, santacruz:1.0 };
 const tipoTxt = { moto:'en moto', auto:'en auto', acompanante:'como acompañante', peaton:'de peatón/ciclista', transporte:'en transporte público', culpa:'(posible culpa propia o compartida)' };
+const lesionTxt = () => !S.lesionTxt ? '' : /no sé/i.test(S.lesionTxt)
+  ? 'Lesiones: tuvo lesiones pero todavía no sabe cuáles (incapacidad estimada ' + $('incap').value + '%).'
+  : 'Lesiones: ' + S.lesionTxt.toLowerCase() + ' (incapacidad estimada ' + $('incap').value + '%).';
 const cuandoTxt = { mes:'hace menos de 1 mes', anio:'entre 1 mes y 1 año', '2anios':'entre 1 y 3 años', mas3:'hace más de 3 años' };
 
 function waLink(msg){ return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg); }
@@ -562,6 +565,7 @@ document.querySelectorAll('.opts').forEach(group => {
       $('notePlazo').classList.toggle('show', v === 'mas3');
       setTimeout(next, v === 'mas3' ? 1800 : 250);
     } else if (key === 'lesion') {
+      S.lesionTxt = (b.querySelector('span:not(.e)') || b).textContent.replace(/\s+/g, ' ').trim();
       $('incap').value = v; $('incapVal').textContent = v + '%';
       $('incapBox').style.display = 'block'; $('next3').disabled = false;
     }
@@ -673,7 +677,8 @@ async function enviar(){
   if (!S.enviado && !$('website').value) {
     const desc = [
       $('descripcion').value.trim(),
-      '[Calculadora] Accidente ' + (tipoTxt[S.tipo]||S.tipo) + ', ' + (cuandoTxt[S.cuando]||'') + ($('sinIngreso').checked ? ', sin ingresos fijos' : ''),
+      '[Calculadora] Accidente ' + (tipoTxt[S.tipo]||S.tipo) + ', ' + (cuandoTxt[S.cuando]||'') + ($('sinIngreso').checked ? ', sin ingresos fijos' : '') + '.',
+      lesionTxt(),
       ORIGEN ? 'Origen: ' + ORIGEN : ''
     ].filter(Boolean).join('\n');
     S.enviado = true;
@@ -696,14 +701,14 @@ async function enviar(){
     '<div><span>Daño moral</span><b>' + fmt(r.moral) + '</b></div>' +
     '<div><span>Gastos médicos y traslados</span><b>' + fmt(r.gastos) + '</b></div>' +
     (S.tipo === 'culpa' ? '<div><span>Ajuste por culpa compartida</span><b>−50%</b></div>' : '');
-  $('waBtn').href = waLink('Hola, soy ' + nombre + '. Usé la calculadora: tuve un accidente ' + (tipoTxt[S.tipo]||'') + ' ' + (cuandoTxt[S.cuando]||'') + ' y me dio una estimación de ' + rango + '. Quiero que revisen mi caso.');
+  $('waBtn').href = waLink('Hola, soy ' + nombre + '. Usé la calculadora: tuve un accidente ' + (tipoTxt[S.tipo]||'') + ' ' + (cuandoTxt[S.cuando]||'') + (S.lesionTxt && !/no sé/i.test(S.lesionTxt) ? ', con ' + S.lesionTxt.toLowerCase() + ',' : '') + ' y me dio una estimación de ' + rango + '. Quiero que revisen mi caso.');
   btn.disabled = false; btn.textContent = '🔓 Ver mi resultado';
   show(9); scrollCalc();
   track('lead');
 }
 function reiniciar(){
   document.querySelectorAll('.opt.on').forEach(o => o.classList.remove('on'));
-  S.tipo = S.cuando = S.lesion = ''; $('next3').disabled = true; $('incapBox').style.display = 'none';
+  S.tipo = S.cuando = S.lesion = S.lesionTxt = ''; $('next3').disabled = true; $('incapBox').style.display = 'none';
   $('noteCulpa').classList.remove('show'); $('notePlazo').classList.remove('show');
   show(1); scrollCalc();
 }
