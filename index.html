@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; connect-src https://iboydjjeaeeayxjvaykr.supabase.co https://www.facebook.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://www.facebook.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
 <title>¿Cuánto te corresponde por tu accidente? · Calculadora gratis · Estudio Lena & Asociados</title>
 <meta name="description" content="Calculá gratis y en 1 minuto cuánto podrías cobrar de indemnización por tu accidente de tránsito. Abogados especialistas en accidentes. Consulta sin cargo.">
 <meta property="og:title" content="¿Tuviste un accidente? Calculá gratis cuánto te corresponde">
@@ -13,9 +16,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+button,a,input,select,textarea,label,.opt,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input[type=range]{touch-action:pan-y}
 :root{
   --bg:#020308; --navy:#0b0f28; --navy2:#0f1535; --navy3:#161d45;
   --gold:#c9a84c; --gold2:#ddb95e; --gold3:#f0d080;
@@ -351,15 +357,15 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--white2);line-height:1
       </div>
       <div class="q" style="font-size:24px">Último paso</div>
       <div class="qs">Completá tus datos y <b>ves el monto al instante</b>.</div>
-      <div class="field" id="fNombre"><label>Nombre y apellido *</label><input id="nombre" autocomplete="name" placeholder="Ej: Juan García"><div class="err">Escribí tu nombre y apellido.</div></div>
+      <div class="field" id="fNombre"><label>Nombre y apellido *</label><input id="nombre" maxlength="80" autocomplete="name" enterkeyhint="next" placeholder="Ej: Juan García"><div class="err">Escribí tu nombre y apellido.</div></div>
       <div class="frow">
-        <div class="field" id="fDni"><label>DNI *</label><input id="dni" inputmode="numeric" autocomplete="off" placeholder="Ej: 30.456.789"><div class="err">Revisá el DNI (7 u 8 números).</div></div>
+        <div class="field" id="fDni"><label>DNI *</label><input id="dni" type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" autocomplete="off" enterkeyhint="next" placeholder="Ej: 30.456.789"><div class="err">Revisá el DNI (7 u 8 números).</div></div>
         <div class="field" id="fTel"><label>WhatsApp *</label>
-          <div class="tel"><span>+54</span><input id="telefono" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="11 2345 6789"></div>
+          <div class="tel"><span>+54</span><input id="telefono" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="20" autocomplete="tel-national" enterkeyhint="next" placeholder="11 2345 6789"></div>
           <div class="err">Con código de área, sin 0 ni 15. Ej: 11 2345 6789</div></div>
       </div>
-      <div class="field" id="fEmail"><label>Email <span class="opc">(opcional)</span></label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err">Revisá el email.</div></div>
-      <div class="field"><label>Contanos brevemente qué pasó <span class="opc">(opcional)</span></label><textarea id="descripcion" rows="3" placeholder="Ej: Iba en moto por Av. Rivadavia y un auto dobló sin mirar…"></textarea></div>
+      <div class="field" id="fEmail"><label>Email <span class="opc">(opcional)</span></label><input id="email" type="email" inputmode="email" maxlength="120" autocapitalize="off" spellcheck="false" autocomplete="email" placeholder="tucorreo@gmail.com"><div class="err">Revisá el email.</div></div>
+      <div class="field"><label>Contanos brevemente qué pasó <span class="opc">(opcional)</span></label><textarea id="descripcion" rows="3" maxlength="1500" placeholder="Ej: Iba en moto por Av. Rivadavia y un auto dobló sin mirar…"></textarea></div>
       <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button class="cta" id="btnVer" style="width:100%" onclick="enviar()">🔓 Ver mi resultado</button>
       <p class="legal">🔒 Usamos tu número solo para contactarte por tu caso. No lo compartimos con nadie.</p>
@@ -594,7 +600,11 @@ function revisarTel(mostrar){
   return r;
 }
 $('telefono').addEventListener('blur', () => { const r = revisarTel($('telefono').value.trim() !== ''); if (r.d) $('telefono').value = telLindo(r.d); });
-$('telefono').addEventListener('input', () => revisarTel($('fTel').classList.contains('bad')));
+$('telefono').addEventListener('input', e => { const v = e.target.value, l = v.replace(/[^\d ]/g, '').slice(0, 20); if (l !== v) e.target.value = l; revisarTel($('fTel').classList.contains('bad')); });
+/* iOS ignora user-scalable: frenamos el pellizco y el doble toque a mano */
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+let ultimoToque = 0;
+document.addEventListener('touchend', e => { const n = Date.now(); if (n - ultimoToque < 300 && !e.target.closest('input,textarea,select')) e.preventDefault(); ultimoToque = n; }, { passive: false });
 
 /* ===== ENVÍO ===== */
 /* ===== ORIGEN DEL LEAD (anuncio, red, etc.) ===== */
