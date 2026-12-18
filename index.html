@@ -126,6 +126,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;cursor:pointer
 .tel span{display:flex;align-items:center;padding:0 12px;font-size:15px;color:var(--white2);border-right:1px solid var(--border);white-space:nowrap}
 .field .tel input{border:0;border-radius:0;background:none}
 .field.bad .tel{border-color:var(--red)}
+.field.ok .tel{border-color:#3ecf8e}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
 .opc{text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -555,21 +556,45 @@ $('sinIngreso').onchange = e => { $('ingreso').style.opacity = e.target.checked 
 $('provincia').onchange = e => $('next6').disabled = !e.target.value;
 
 
-/* ===== TELÉFONO ARGENTINO: devuelve los 10 dígitos (área + número) o null ===== */
-function normTel(t){
+/* ===== TELÉFONO ARGENTINO ===== */
+/* telInfo devuelve { d: 10 dígitos (área + número) } si es coherente, o { err: 'motivo' } */
+function telInfo(t){
   let d = (t || '').replace(/\D/g, '');
+  if (!d) return { err: 'Escribí tu número de WhatsApp.' };
   if (d.startsWith('54')) d = d.slice(2);
   if (d.startsWith('9') && d.length === 11) d = d.slice(1);
   if (d.startsWith('0')) d = d.slice(1);
   if (d.length === 12) {                       // área + 15 + número
     for (const al of [2, 3, 4]) if (d.substr(al, 2) === '15') { d = d.slice(0, al) + d.slice(al + 2); break; }
   }
-  if (d.length === 8) d = '11' + d;            // sin código de área → asumimos AMBA
-  if (d.length !== 10 || /^(\d)\1+$/.test(d.slice(2))) return null;
-  return d;
+  if (d.length === 8 && /^[2-9]/.test(d)) d = '11' + d;   // sin código de área → AMBA
+  if (d.length < 10) return { err: 'Faltan números. Poné el código de área y el número. Ej: 11 2345 6789' };
+  if (d.length > 10) return { err: 'Sobran números. Escribilo sin el +54, sin 0 y sin 15. Ej: 11 2345 6789' };
+  // Los códigos de área argentinos empiezan con 11, 2 o 3
+  if (!/^(11|2|3)/.test(d)) return { err: 'Ese código de área no existe en Argentina. Ej: 11 (CABA/GBA), 221 (La Plata), 351 (Córdoba).' };
+  // El número local nunca empieza con 0 ni 1 (probamos los cortes posibles de área de 2, 3 y 4 cifras)
+  const cortes = d.startsWith('11') ? [2] : [3, 4];
+  if (!cortes.some(c => /^[2-9]/.test(d.slice(c)))) return { err: 'El número no parece válido. Revisalo.' };
+  // Números inventados: todos iguales, escaleras o patrones repetidos
+  const loc = d.slice(2);
+  const escalera = s => '0123456789012345'.includes(s) || '9876543210987654'.includes(s);
+  if (/(\d)\1{5,}/.test(d) || escalera(loc) || escalera(d.slice(3)) ||
+      /^(\d{2})\1{3}$/.test(loc) || /^(\d{4})\1$/.test(loc) || new Set(loc).size <= 2)
+    return { err: 'Ese número parece inventado. Poné tu WhatsApp real para recibir el resultado.' };
+  return { d };
 }
+const normTel = t => telInfo(t).d || null;
 const telLindo = d => d.startsWith('11') ? d.slice(0,2) + ' ' + d.slice(2,6) + ' ' + d.slice(6) : d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6);
-$('telefono').addEventListener('blur', () => { const d = normTel($('telefono').value); if (d) $('telefono').value = telLindo(d); });
+function revisarTel(mostrar){
+  const r = telInfo($('telefono').value), f = $('fTel');
+  f.querySelector('.err').textContent = r.err || '';
+  f.classList.toggle('ok', !!r.d);
+  if (r.d) { f.classList.remove('bad'); }
+  else if (mostrar) f.classList.add('bad');
+  return r;
+}
+$('telefono').addEventListener('blur', () => { const r = revisarTel($('telefono').value.trim() !== ''); if (r.d) $('telefono').value = telLindo(r.d); });
+$('telefono').addEventListener('input', () => revisarTel($('fTel').classList.contains('bad')));
 
 /* ===== ENVÍO ===== */
 /* ===== ORIGEN DEL LEAD (anuncio, red, etc.) ===== */
@@ -612,7 +637,7 @@ $('dni').addEventListener('input', e => { const d = e.target.value.replace(/\D/g
 async function enviar(){
   const nombre = $('nombre').value.trim().replace(/\s+/g,' ');
   const dni = $('dni').value.replace(/\D/g,'');
-  const tel = normTel($('telefono').value);
+  const tel = revisarTel(true).d || null;
   const email = $('email').value.trim();
   const checks = [['fNombre', nombre.length >= 3 && /\s/.test(nombre), 'nombre'], ['fDni', dniOk(dni), 'dni'], ['fTel', !!tel, 'telefono'], ['fEmail', emailOk(email), 'email']];
   checks.forEach(([f, ok]) => $(f).classList.toggle('bad', !ok));
