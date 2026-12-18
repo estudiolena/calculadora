@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; connect-src https://iboydjjeaeeayxjvaykr.supabase.co https://www.facebook.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://www.facebook.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://connect.facebook.net; connect-src https://iboydjjeaeeayxjvaykr.supabase.co https://www.facebook.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://www.facebook.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <title>¿Cuánto te corresponde por tu accidente? · Calculadora gratis · Estudio Lena & Asociados</title>
@@ -11,8 +11,19 @@
 <meta property="og:title" content="¿Tuviste un accidente? Calculá gratis cuánto te corresponde">
 <meta property="og:description" content="6 preguntas, 1 minuto. Sabé cuánto podrías cobrar antes de firmar nada con el seguro.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://estudiolena.github.io/calculadora/assets/logo-lena-completo-dorado.png">
+<meta property="og:image" content="https://estudiolena.github.io/calculadora/assets/og-calculadora.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="¿Tuviste un accidente? Mirá cuánto te corresponde. Estudio Lena & Asociados">
+<meta property="og:url" content="https://estudiolena.github.io/calculadora/">
+<meta property="og:site_name" content="Estudio Lena & Asociados">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo-lena-dorado.png">
+<link rel="apple-touch-icon" href="assets/logo-lena-dorado.png">
 <meta name="theme-color" content="#0b0f28">
+<link rel="preload" as="image" href="assets/fondo-movil.jpg" media="(max-width:640px) and (orientation:portrait)">
+<link rel="preload" as="image" href="assets/fondo.jpg" media="(min-width:641px), (orientation:landscape)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -32,8 +43,9 @@ input[type=range]{touch-action:pan-y}
 html{scroll-behavior:smooth}
 body{font-family:'Jost',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 body::before{content:'';position:fixed;inset:0;z-index:0;
-  background:linear-gradient(160deg,#12183d 0%,#0b0f28 100%),url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  background:linear-gradient(160deg,#12183d 0%,#0b0f28 100%),url('assets/fondo.jpg') center/cover no-repeat;
   background-blend-mode:color;filter:brightness(.6) contrast(1.05)}
+@media(max-width:640px) and (orientation:portrait){body::before{background-image:linear-gradient(160deg,#12183d 0%,#0b0f28 100%),url('assets/fondo-movil.jpg')}}
 body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(11,15,40,.3) 0%,rgba(8,10,24,.6) 60%,rgba(2,3,8,.85) 100%),radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,.1) 0%,transparent 60%)}
 .page{position:relative;z-index:1}
